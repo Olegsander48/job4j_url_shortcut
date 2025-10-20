@@ -1,6 +1,5 @@
 package ru.job4j.shortcut.service.link;
 
-import jakarta.validation.ConstraintViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.shortcut.model.Link;
@@ -16,6 +15,7 @@ import java.util.regex.Pattern;
 public class SimpleLinkService implements LinkService {
     private final LinkRepository linkRepository;
     private final SiteRepository siteRepository;
+    private static final Pattern PATTERN = Pattern.compile("^https?://((?:[a-z0-9-]+\\.)+[a-z]{2,})(?:/|$)");
 
     public SimpleLinkService(LinkRepository linkRepository, SiteRepository siteRepository) {
         this.linkRepository = linkRepository;
@@ -28,11 +28,8 @@ public class SimpleLinkService implements LinkService {
         String domain = extractDomainName(link.getUrl());
         Optional<Site> siteOptional = siteRepository.findByDomainName(domain);
         if (siteOptional.isEmpty()) {
-            throw new NoSuchElementException("Site with domain name " + domain + " not registered");
-        }
-        Optional<Link> linkOptional = linkRepository.findByUrl(link.getUrl());
-        if (linkOptional.isPresent()) {
-            throw new ConstraintViolationException("Link with url " + link.getUrl() + " already exists", null);
+            String errorMessage = String.format("Site with domain name %s not registered", domain);
+            throw new NoSuchElementException(errorMessage);
         }
         link.setSite(siteOptional.get());
         link.setCode(UUID.randomUUID().toString().substring(24));
@@ -67,8 +64,7 @@ public class SimpleLinkService implements LinkService {
     }
 
     private String extractDomainName(String fullUrl) {
-        Pattern pattern = Pattern.compile("^https?://((?:[a-z0-9-]+\\.)+[a-z]{2,})(?:/|$)");
-        Matcher matcher = pattern.matcher(fullUrl);
+        Matcher matcher = PATTERN.matcher(fullUrl);
         if (matcher.find()) {
             return matcher.group(1);
         }

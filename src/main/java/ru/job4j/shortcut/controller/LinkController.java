@@ -31,7 +31,7 @@ public class LinkController {
 
     @GetMapping("/redirect/{code}")
     @Validated
-    public ResponseEntity<String> registration(@PathVariable("code")
+    public ResponseEntity<String> redirect(@PathVariable("code")
                                                    @NotBlank(message = "Unique code can not be null or empty")
                                                    String uniqueCode) {
         return linkService.findByCode(uniqueCode).<ResponseEntity<String>>map(link -> ResponseEntity

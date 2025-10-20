@@ -56,7 +56,7 @@ class LinkControllerTest {
         List<Link> links = linkService.findAll();
         assertThat(links).hasSize(1);
         assertThat(links.get(0).getUrl()).isEqualTo(link.getUrl());
-        assertThat(links.get(0).getTotal()).isEqualTo(0);
+        assertThat(links.get(0).getTotal()).isZero();
         assertThat(links.get(0).getSite().getId()).isEqualTo(site.getId());
         assertThat(links.get(0).getCode()).isNotEmpty();
     }
@@ -96,7 +96,7 @@ class LinkControllerTest {
                         .content(objectMapper.writeValueAsString(link)))
                 .andDo(print())
                 .andExpect(status().isConflict())
-                .andExpect(content().string("Link with url " + link.getUrl() + " already exists"));
+                .andExpect(content().string("Url already exists"));
     }
 
     @Test
