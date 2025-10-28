@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres
+    container_name: db
+    environment:
+      - POSTGRES_DB=url_shortcut
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - PGDATA=/pgData
+    volumes:
+      - pgdata:/pgData
+    restart: always
+
+  url_shortcut:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: olegsander48/job4j_url_shortcut:1.0.0-SNAPSHOT
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/url_shortcut
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+    container_name: url_shortcut
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  pgdata:
